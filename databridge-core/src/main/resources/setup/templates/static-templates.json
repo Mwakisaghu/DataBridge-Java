@@ -13,5 +13,33 @@
     "tableName": "Item",
     "tableId": 27,
     "purpose": "Items (Config Package table 27)"
+  },
+  {
+    "sheetName": "Members",
+    "tableName": "Members",
+    "tableId": 52185700,
+    "purpose": "Members (Config Package table 52185700); corrects the template where it differs from the BC table and its enums",
+    "fields": [
+      { "caption": "Status", "type": "Option",
+        "options": ["", "Open", "New", "Active", "Dormant", "Deceased", "Closed", "Withdrawn"] },
+      { "caption": "Sub Status", "type": "Option",
+        "options": ["", "Pending/Differed", "First time", "Rejoined", "Partial withdrawn", "Suspended", "Expelled",
+                    "Defaulter", "Withdrawn", "Pending Risk Claim", "Closed", "Pending Share Capital Transfer",
+                    "Pending Withdrawal", "Deceased", "Pending Verification", "Rejected", "Retiree",
+                    "Pending Insurance Claim"] },
+      { "caption": "Account Type", "type": "Option",
+        "options": ["Single Member Account", "MFI Account"] },
+      { "caption": "Primary Identification Type", "type": "Option",
+        "options": ["", "ID Number", "Passport No", "Service Number", "Birth Certificate Number",
+                    "Huduma/Maisha Number", "System UID", "Group Account No."] },
+      { "caption": "Secondary Identification Type", "type": "Option",
+        "options": ["", "ID Number", "Passport No", "Service Number", "Birth Certificate Number",
+                    "Huduma/Maisha Number", "System UID", "Group Account No."] },
+      { "caption": "Recruited by Type", "type": "Option",
+        "options": ["None", "Staff", "Others", "Self", "Delegates", "Spouse", "Parent", "Board Member",
+                    "Sales Representative"] },
+      { "caption": "Primary Identification", "type": "Code20", "required": true },
+      { "caption": "Secondary Identification", "type": "Code20" }
+    ]
   }
 ]

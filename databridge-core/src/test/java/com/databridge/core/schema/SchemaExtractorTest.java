@@ -35,7 +35,8 @@ class SchemaExtractorTest {
         set(s, 3, 0, "152009");
         set(s, 3, 1, "Active");
 
-        TableSchema t = defaults.extract(wb, "test.xlsx").sheets().get(0);
+        // Comments only: the shipped Members Template Setup would override Status (see MembersTemplateSetupTest).
+        TableSchema t = new SchemaExtractor(new TemplateSetup(), 10).extract(wb, "test.xlsx").sheets().get(0);
 
         assertEquals("STATIC DATA", t.packageCode());
         assertEquals(52185700, t.tableId());
