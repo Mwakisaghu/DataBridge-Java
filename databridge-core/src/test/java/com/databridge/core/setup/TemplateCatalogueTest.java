@@ -38,6 +38,13 @@ class TemplateCatalogueTest {
         assertEquals(List.of(24, 6, 10), w.stream().map(x -> x.sheets().size()).toList());
         assertEquals("Chart of Account", w.get(0).sheets().get(0).sheetName());
         assertEquals("ITEM LIST", w.get(2).sheets().get(9).sheetName());
+        TemplateCatalogue.Sheet members = shipped.sheet(TemplateKind.STATIC, "members").orElseThrow();
+        assertEquals(60, members.captions().size());
+        assertEquals(List.of("No.", "Salutation", "Name"), members.captions().subList(0, 3));
+        assertEquals("Staff No.", members.captions().get(26), "the official template's caption for BC field 40");
+        for (TemplateCatalogue.Workbook x : w) for (TemplateCatalogue.Sheet sh : x.sheets()) {
+            assertFalse(sh.captions().isEmpty(), sh.sheetName() + " has captions");
+        }
     }
 
     @Test
@@ -119,6 +126,6 @@ class TemplateCatalogueTest {
     void aBrokenCatalogueIsRefused() {
         assertThrows(SetupException.class, () -> TemplateCatalogue.of(List.of(new TemplateCatalogue.Workbook(null, "x", List.of()))));
         assertThrows(SetupException.class, () -> TemplateCatalogue.of(List.of(
-                new TemplateCatalogue.Workbook(TemplateKind.STATIC, "x", List.of(new TemplateCatalogue.Sheet(" ", null, null))))));
+                new TemplateCatalogue.Workbook(TemplateKind.STATIC, "x", List.of(new TemplateCatalogue.Sheet(" ", null, null, null))))));
     }
 }

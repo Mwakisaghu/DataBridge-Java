@@ -132,6 +132,44 @@ class ApiServerTest {
     }
 
     @Test
+    void oneTemplateIsValidatedFromTheFullWorkbookAndAMissingSheetIsRefused() throws Exception {
+        String runId = openRun("ONETPL");
+        byte[] stat = java.nio.file.Files.readAllBytes(com.databridge.core.service.Samples.dir()
+                .resolve("with-errors/Sample Static Data Templates.xlsx"));
+
+        Reply sub = call("POST", "/api/runs/" + runId + "/submissions?kind=STATIC&sheet=members", null);
+        assertEquals(201, sub.status(), sub.text());
+        assertEquals("Members", sub.body().get("scope").get("sheet").asText());
+        String sid = sub.body().get("id").asText();
+        Reply file = send("POST", "/api/submissions/" + sid + "/files?kind=STATIC&fileName=Static.xlsx", "application/octet-stream",
+                HttpRequest.BodyPublishers.ofByteArray(stat));
+        assertEquals(201, file.status(), file.text());
+        Reply done = call("POST", "/api/submissions/" + sid + "/process", null);
+        assertEquals(201, done.status(), done.text());
+        JsonNode check = done.body().get("check");
+        assertEquals("STATIC", check.get("scope").get("kind").asText());
+        assertEquals("Members", check.get("scope").get("sheet").asText());
+        assertEquals(1, check.get("sheets").size());
+        assertEquals(8, check.get("critical").asInt() + check.get("warning").asInt());
+        Reply again = call("GET", "/api/checks/" + check.get("id").asText(), null);
+        assertEquals("Members", again.body().get("scope").get("sheet").asText());
+
+        // The HR workbook has no Members sheet: refused with the reason, nothing recorded.
+        Reply sub2 = call("POST", "/api/runs/" + runId + "/submissions?kind=STATIC&sheet=Members", null);
+        String sid2 = sub2.body().get("id").asText();
+        byte[] hr = java.nio.file.Files.readAllBytes(com.databridge.core.service.Samples.dir().resolve("clean/Sample HR Data Templates.xlsx"));
+        send("POST", "/api/submissions/" + sid2 + "/files?kind=STATIC&fileName=HR.xlsx", "application/octet-stream",
+                HttpRequest.BodyPublishers.ofByteArray(hr));
+        Reply refused = call("POST", "/api/submissions/" + sid2 + "/process", null);
+        assertEquals(400, refused.status(), refused.text());
+        assertTrue(refused.text().contains("Sheet 'Members' is not in 'HR.xlsx'"), refused.text());
+        assertEquals(1, call("GET", "/api/runs/" + runId + "/checks", null).body().size());
+
+        assertEquals(400, call("POST", "/api/runs/" + runId + "/submissions?kind=STATIC&sheet=Payroll", null).status());
+        assertEquals(400, call("POST", "/api/runs/" + runId + "/submissions?sheet=Members", null).status());
+    }
+
+    @Test
     void startupProblemsAreExplainedInOneLine() {
         AppConfig c = AppConfig.load(new String[0], Map.of("DATABRIDGE_DB_URL", "jdbc:h2:mem:x"));
         String msg = DataBridgeServer.startupProblem(new RuntimeException(new java.net.BindException("Address already in use")), c);

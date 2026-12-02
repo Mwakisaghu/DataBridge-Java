@@ -55,7 +55,7 @@ HTTP and must not be exposed directly.
 | SQL Server | `jdbc:sqlserver://host:1433;databaseName=DataBridge;encrypt=true` | Driver included; set `DATABRIDGE_DB_USER` / `DATABRIDGE_DB_PASSWORD` |
 | PostgreSQL, MySQL | | Planned: per-database script folders (ADR 0004); not yet shipped |
 
-Tables are created and upgraded on every start (`V1`-`V7` scripts, checksummed).
+Tables are created and upgraded on every start (`V1`-`V8` scripts, checksummed).
 
 ## Settings
 

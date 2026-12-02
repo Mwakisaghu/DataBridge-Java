@@ -15,6 +15,8 @@ register is a separate download from the check page. Consultants want to work on
   template workbooks (`setup/templates/catalogue.json`, 40 sheets) plus any Template Setup sheet that is
   not in it (listed under Other). `GET /api/templates` returns it grouped by workbook, with each
   template's BC table, enabled rule count and the templates its rules need.
+- **Lone sheet rule:** accepted when at least 90% of the template's column captions (from the catalogue) are
+  found; the check's note gives the count. Template Setup for the template is applied to it.
 - **The file** can be the full template workbook (only the chosen sheet is validated) or a workbook with
   just that sheet. A lone sheet with another name (e.g. "Sheet1") is accepted when its captions match the
   template, and the check says so. If the sheet is not in the file, nothing runs and the reason is given.
@@ -44,7 +46,8 @@ register is a separate download from the check page. Consultants want to work on
 
 1. Template catalogue and `GET /api/templates`. (done)
 2. Single-template submission: scope, missing-sheet and lone-sheet handling, scoped rules, cross-template
-   lookups, V8 scope columns.
+   lookups, V8 scope columns. (done; until step 3, sign-off, readiness and the package gate read whole-workbook
+   checks only, and waivers carry over from the latest check that covered each sheet)
 3. Run-level summary for sign-off, readiness and the package gate.
 4. Check page: template picker, per-template summary, column quality.
 5. Full values, record key and member-number width; clearing on run close, by admin, and project deletion.

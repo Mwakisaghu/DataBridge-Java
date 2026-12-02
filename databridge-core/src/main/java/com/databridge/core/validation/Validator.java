@@ -61,14 +61,24 @@ public final class Validator {
     }
 
     public ValidationResult validate(List<SheetData> sheets) {
+        return validate(sheets, List.of());
+    }
+
+    /**
+     * Validates {@code sheets}. {@code lookups} are other sheets that rules may look values up in (a referenced
+     * template uploaded alongside); they get no template checks, no rules of their own and no sheet quality.
+     */
+    public ValidationResult validate(List<SheetData> sheets, List<SheetData> lookups) {
         List<Finding> findings = new ArrayList<>();
         List<SkippedRule> skipped = new ArrayList<>();
         Map<String, SheetData> byName = new LinkedHashMap<>();
         for (SheetData s : sheets) byName.putIfAbsent(TemplateSetup.normalise(s.name()), s);
+        Map<String, SheetData> checked = new LinkedHashMap<>(byName);
+        for (SheetData s : lookups) byName.putIfAbsent(TemplateSetup.normalise(s.name()), s);
 
         for (SheetData s : sheets) schema(s, findings);
         for (RuleDef r : rules) {
-            SheetData s = byName.get(TemplateSetup.normalise(r.getSheet()));
+            SheetData s = checked.get(TemplateSetup.normalise(r.getSheet()));
             if (s == null) {
                 skipped.add(new SkippedRule(r.getId(), "Sheet '" + r.getSheet() + "' was not in this submission"));
                 continue;
@@ -249,7 +259,7 @@ public final class Validator {
                            List<Finding> out, List<SkippedRule> skipped) {
         SheetData target = byName.get(TemplateSetup.normalise(r.getTargetSheet()));
         if (target == null) {
-            skipped.add(new SkippedRule(r.getId(), "Needs sheet '" + r.getTargetSheet() + "' in the same submission"));
+            skipped.add(new SkippedRule(r.getId(), "Needs template '" + r.getTargetSheet() + "' in the same validation"));
             return;
         }
         Optional<FieldDef> tf = target.field(r.getTargetField());

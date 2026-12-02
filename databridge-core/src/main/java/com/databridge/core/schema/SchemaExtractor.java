@@ -51,9 +51,21 @@ public final class SchemaExtractor {
     }
 
     TableSchema extractSheet(Sheet sheet, boolean hidden) {
+        return extractSheet(sheet, hidden, sheet.getSheetName());
+    }
+
+    /**
+     * Extracts one sheet using the Template Setup of {@code templateName} rather than of the sheet's own name, for
+     * a lone sheet accepted as that template. The schema keeps the sheet's own name, so the reader can find it.
+     */
+    public TableSchema extractSheetAs(Workbook wb, int index, String templateName) {
+        return extractSheet(wb.getSheetAt(index), wb.isSheetHidden(index) || wb.isSheetVeryHidden(index), templateName);
+    }
+
+    TableSchema extractSheet(Sheet sheet, boolean hidden, String setupName) {
         List<String> warnings = new ArrayList<>();
         if (hidden) warnings.add("Sheet is hidden in the workbook");
-        Optional<SheetSetup> sheetSetup = setup.find(sheet.getSheetName());
+        Optional<SheetSetup> sheetSetup = setup.find(setupName);
 
         SheetLayout.Banner banner = SheetLayout.readBanner(sheet);
         int captionIdx;

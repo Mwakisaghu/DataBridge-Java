@@ -3,6 +3,7 @@ package com.databridge.store.jdbc;
 import com.databridge.core.domain.FindingCount;
 import com.databridge.core.domain.FindingFilter;
 import com.databridge.core.domain.StoredFinding;
+import com.databridge.core.domain.TemplateKind;
 import com.databridge.core.domain.ValidationCheck;
 import com.databridge.core.finding.FindingStatus;
 import com.databridge.core.finding.Severity;
@@ -37,11 +38,12 @@ public final class JdbcValidationRepositories {
 
     private final class Checks implements CheckRepository {
         private static final String COLS = "id, run_id, check_no, status, dataset_ids, rows_checked, critical_count, warning_count, "
-                + "info_count, readiness, sheets_json, skipped_json, error, created_at, created_by";
+                + "info_count, readiness, sheets_json, skipped_json, error, created_at, created_by, scope_kind, scope_sheet, scope_note";
         @Override public void insert(ValidationCheck c) {
-            jdbc.update("INSERT INTO validation_check (" + COLS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            jdbc.update("INSERT INTO validation_check (" + COLS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     c.id(), c.runId(), c.checkNo(), c.status(), c.datasetIds(), c.rows(), c.critical(), c.warning(), c.info(),
-                    c.readiness(), c.sheetsJson(), c.skippedJson(), c.error(), c.createdAt(), c.createdBy());
+                    c.readiness(), c.sheetsJson(), c.skippedJson(), c.error(), c.createdAt(), c.createdBy(),
+                    c.scopeKind() == null ? null : c.scopeKind().name(), c.scopeSheet(), c.scopeNote());
         }
         @Override public Optional<ValidationCheck> find(String id) {
             return jdbc.one("SELECT " + COLS + " FROM validation_check WHERE id = ?", Checks::map, id);
@@ -58,7 +60,9 @@ public final class JdbcValidationRepositories {
                     RunStatus.valueOf(rs.getString("status")), rs.getString("dataset_ids"), rs.getInt("rows_checked"),
                     rs.getInt("critical_count"), rs.getInt("warning_count"), rs.getInt("info_count"), rs.getBigDecimal("readiness"),
                     rs.getString("sheets_json"), rs.getString("skipped_json"), rs.getString("error"),
-                    Jdbc.instant(rs, "created_at"), rs.getString("created_by"));
+                    Jdbc.instant(rs, "created_at"), rs.getString("created_by"),
+                    rs.getString("scope_kind") == null ? null : TemplateKind.valueOf(rs.getString("scope_kind")),
+                    rs.getString("scope_sheet"), rs.getString("scope_note"));
         }
     }
 

@@ -15,12 +15,13 @@ class SchemaMigratorTest {
     void appliesPendingScriptsOnceAndRecordsThem() {
         DataSource ds = TestDatabase.empty();
         List<SchemaMigrator.Applied> first = new SchemaMigrator(ds).migrate();
-        assertEquals(7, first.size());
+        assertEquals(8, first.size());
+        assertEquals("V8__check_scope.sql", first.get(7).script());
         assertEquals("V1__baseline.sql", first.get(0).script());
 
         assertTrue(new SchemaMigrator(ds).migrate().isEmpty(), "second start applies nothing");
         int rows = new Jdbc(ds).one("SELECT COUNT(*) AS n FROM databridge_schema_history", rs -> rs.getInt("n")).orElse(0);
-        assertEquals(7, rows);
+        assertEquals(8, rows);
     }
 
     @Test

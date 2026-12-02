@@ -40,7 +40,7 @@ public final class ValidationRoutes {
     public record CheckView(String id, String runId, int checkNo, RunStatus status, int rows, int critical, int warning,
                             int info, BigDecimal readiness, String error, Instant createdAt, String createdBy,
                             List<String> datasetIds, List<SheetStat> sheets, List<SkippedRule> skipped,
-                            List<FindingCount> counts) { }
+                            List<FindingCount> counts, com.databridge.core.domain.TemplateScope scope, String scopeNote) { }
 
     public record ProcessResponse(List<ApiRoutes.IntakeResponse> datasets, CheckView check) { }
     public record WaiverRequest(String reason) { }
@@ -59,7 +59,14 @@ public final class ValidationRoutes {
     public void register(RoutingHandler r, Endpoints e) {
         // The templates DataBridge knows, grouped by workbook, for validating one template at a time.
         r.get("/api/templates", e.handler(q -> Response.ok(catalogue.groups(s.setups().effective().templates(), s.rules().effective()))));
-        r.post("/api/runs/{runId}/submissions", e.handler(Access.CONSULTANT, q -> Response.created(s.intake().openSubmission(q.path("runId"), q.actor()))));
+        // With ?kind=STATIC&sheet=Members only that template is validated; without them, whole workbooks are.
+        r.post("/api/runs/{runId}/submissions", e.handler(Access.CONSULTANT, q -> {
+            String sheet = q.query("sheet");
+            if (sheet != null && q.query("kind") == null) throw new ValidationException("kind is required with sheet");
+            com.databridge.core.domain.TemplateScope scope = sheet == null ? null
+                    : new com.databridge.core.domain.TemplateScope(kind(q.query("kind")), sheet);
+            return Response.created(s.intake().openSubmission(q.path("runId"), scope, q.actor()));
+        }));
         r.get("/api/submissions/{id}", e.handler(q -> Response.ok(s.intake().submission(q.path("id")))));
         r.post("/api/submissions/{id}/files", e.handler(Access.CONSULTANT, q -> {
             Submission.File f = s.intake().addFile(q.path("id"), kind(q.requiredQuery("kind")), q.requiredQuery("fileName"),
@@ -140,7 +147,7 @@ public final class ValidationRoutes {
                     c.datasetIds() == null || c.datasetIds().isEmpty() ? List.of() : Arrays.asList(c.datasetIds().split(",")),
                     List.of(JSON.readValue(c.sheetsJson() == null ? "[]" : c.sheetsJson(), SheetStat[].class)),
                     List.of(JSON.readValue(c.skippedJson() == null ? "[]" : c.skippedJson(), SkippedRule[].class)),
-                    s.findings().counts(c.id()));
+                    s.findings().counts(c.id()), c.scope(), c.scopeNote());
         } catch (IOException ex) {
             throw new IllegalStateException("Stored check " + c.id() + " cannot be read", ex);
         }

@@ -26,7 +26,12 @@ public final class TemplateCatalogue {
     /** The shipped catalogue file. */
     public record Shipped(String about, List<Workbook> workbooks) { }
     public record Workbook(TemplateKind kind, String title, List<Sheet> sheets) { }
-    public record Sheet(String sheetName, String tableName, Integer tableId) { }
+    /** {@code captions} are the template's column captions, used to recognise a lone sheet saved under another name. */
+    public record Sheet(String sheetName, String tableName, Integer tableId, List<String> captions) {
+        public Sheet {
+            captions = captions == null ? List.of() : List.copyOf(captions);
+        }
+    }
 
     /**
      * One template. {@code rules} counts the enabled Rule Setup rules on the sheet; {@code needs} lists the other
@@ -92,6 +97,16 @@ public final class TemplateCatalogue {
             out.add(new Group(TemplateKind.OTHER, "Other templates (Template Setup)", List.copyOf(other)));
         }
         return List.copyOf(out);
+    }
+
+    /** The catalogued sheet of a workbook kind (case and spacing ignored); empty for Template Setup-only sheets. */
+    public Optional<Sheet> sheet(TemplateKind kind, String sheetName) {
+        String k = key(sheetName);
+        for (Workbook w : workbooks) {
+            if (w.kind() != kind) continue;
+            for (Sheet s : w.sheets()) if (key(s.sheetName()).equals(k)) return Optional.of(s);
+        }
+        return Optional.empty();
     }
 
     /** One template by workbook kind and sheet name (case and spacing ignored). */
