@@ -49,12 +49,16 @@ public final class ValidationRoutes {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final Services s;
+    /** Loaded once; a broken catalogue stops the server from starting rather than showing an empty list. */
+    private final com.databridge.core.setup.TemplateCatalogue catalogue = com.databridge.core.setup.TemplateCatalogue.shipped();
 
     public ValidationRoutes(Services services) {
         this.s = services;
     }
 
     public void register(RoutingHandler r, Endpoints e) {
+        // The templates DataBridge knows, grouped by workbook, for validating one template at a time.
+        r.get("/api/templates", e.handler(q -> Response.ok(catalogue.groups(s.setups().effective().templates(), s.rules().effective()))));
         r.post("/api/runs/{runId}/submissions", e.handler(Access.CONSULTANT, q -> Response.created(s.intake().openSubmission(q.path("runId"), q.actor()))));
         r.get("/api/submissions/{id}", e.handler(q -> Response.ok(s.intake().submission(q.path("id")))));
         r.post("/api/submissions/{id}/files", e.handler(Access.CONSULTANT, q -> {

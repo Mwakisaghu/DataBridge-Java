@@ -1,0 +1,63 @@
+{
+  "about": "The sheets of the official DataBridge template workbooks, grouped by workbook. Table name and ID come from each sheet's row-1 package header; sheets without one get them from Template Setup.",
+  "workbooks": [
+    {
+      "kind": "STATIC",
+      "title": "Static Data Templates",
+      "sheets": [
+        {"sheetName": "Chart of Account"},
+        {"sheetName": "Customer Employer_Tenant", "tableName": "Customer", "tableId": 18},
+        {"sheetName": "Vendor_Debt Collectors", "tableName": "Vendor", "tableId": 23},
+        {"sheetName": "Bank Account", "tableName": "Bank Account", "tableId": 270},
+        {"sheetName": "Fixed Asset", "tableName": "Fixed Asset", "tableId": 5600},
+        {"sheetName": "Members", "tableName": "Members", "tableId": 52185700},
+        {"sheetName": "Nominee & BBF", "tableName": "Next of KIN", "tableId": 52185701},
+        {"sheetName": "Standing Order Header", "tableName": "Standing Order Header", "tableId": 52185717},
+        {"sheetName": "Standing Order Lines", "tableName": "Standing Order Lines", "tableId": 52185718},
+        {"sheetName": "Loans", "tableName": "Loans", "tableId": 52185729},
+        {"sheetName": "Savings Accounts", "tableName": "Savings Accounts", "tableId": 52185730},
+        {"sheetName": "Loan Guarantors and Security", "tableName": "Loan Guarantors and Security", "tableId": 52185739},
+        {"sheetName": "Securities Register", "tableName": "Securities Register", "tableId": 52185840},
+        {"sheetName": "Delegate Members", "tableName": "Delegate Members", "tableId": 52186063},
+        {"sheetName": "Account Signatories", "tableName": "Account Signatories", "tableId": 52185703},
+        {"sheetName": "Dividend Instruction", "tableName": "Dividend Instructions - Member", "tableId": 52185712},
+        {"sheetName": "Fixed Deposit Contracts", "tableName": "Fixed/Call Deposit Contract", "tableId": 52187029},
+        {"sheetName": "Fixed Deposit Interest Buffer"},
+        {"sheetName": "Lien and Cheque Template"},
+        {"sheetName": "Item"},
+        {"sheetName": "Loan Recovery Header"},
+        {"sheetName": "Loan Recovery Lines", "tableName": "Loan Recovery Lines", "tableId": 52187021},
+        {"sheetName": "Salary Lines"},
+        {"sheetName": "Dividend Progression Lines"}
+      ]
+    },
+    {
+      "kind": "HR",
+      "title": "HR Data Templates",
+      "sheets": [
+        {"sheetName": "PR Basic Salary Card"},
+        {"sheetName": "HR Leave Balances"},
+        {"sheetName": "Employee Upload"},
+        {"sheetName": "PR Earnings and Deduction"},
+        {"sheetName": "Leave types", "tableName": "HR Leave Types", "tableId": 52185531},
+        {"sheetName": "Transaction Codes", "tableName": "PR Transaction Codes", "tableId": 52185614}
+      ]
+    },
+    {
+      "kind": "TRANSACTIONAL",
+      "title": "Transactional Data Templates",
+      "sheets": [
+        {"sheetName": "TRIAL BALANCE"},
+        {"sheetName": "BANK BALANCES"},
+        {"sheetName": "CUSTOMER BALANCES"},
+        {"sheetName": "VENDOR BALANCES"},
+        {"sheetName": "FIXED ASSETS"},
+        {"sheetName": "BOSA SAVINGS AC"},
+        {"sheetName": "FOSA SAVINGS AC"},
+        {"sheetName": "BOSA LOANS"},
+        {"sheetName": "FOSA LOANS"},
+        {"sheetName": "ITEM LIST"}
+      ]
+    }
+  ]
+}

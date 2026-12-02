@@ -169,6 +169,7 @@ With `DATABRIDGE_AUTH=none`, name yourself in the `X-DataBridge-User` header ins
 | GET | `/api/overview` | Clients with their projects, runs and dataset counts, in one call |
 | GET, PATCH | `/api/setup` | DataBridge Setup and Retention Setup (PATCH changes only the values sent) |
 | GET | `/api/setup/templates` | Template Setups in force (shipped defaults plus stored) |
+| GET | `/api/templates` | The templates DataBridge knows, grouped by workbook (Static, HR, Transactional, then Template Setup sheets under Other), with each template's BC table, rule count and the templates its rules need |
 | PUT, DELETE | `/api/setup/templates/{sheetName}` | Store or remove a Template Setup |
 | GET, POST | `/api/setup/export`, `/api/setup/import` | Move stored setups between environments |
 | GET, POST | `/api/clients` | Clients |

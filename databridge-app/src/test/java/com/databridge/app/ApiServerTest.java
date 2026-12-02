@@ -116,6 +116,22 @@ class ApiServerTest {
     }
 
     @Test
+    void templatesAreListedByWorkbookWithRulesAndWhatTheyNeed() throws Exception {
+        Reply r = call("GET", "/api/templates", null);
+        assertEquals(200, r.status(), r.text());
+        assertEquals("STATIC", r.body().get(0).get("kind").asText());
+        assertEquals("Static Data Templates", r.body().get(0).get("title").asText());
+        assertEquals(24, r.body().get(0).get("templates").size());
+        assertEquals("HR", r.body().get(1).get("kind").asText());
+        assertEquals("TRANSACTIONAL", r.body().get(2).get("kind").asText());
+        JsonNode members = null;
+        for (JsonNode t : r.body().get(0).get("templates")) if (t.get("sheetName").asText().equals("Members")) members = t;
+        assertEquals(52185700, members.get("tableId").asInt());
+        assertEquals(8, members.get("rules").asInt());
+        assertEquals("Customer Employer_Tenant", members.get("needs").get(0).asText());
+    }
+
+    @Test
     void startupProblemsAreExplainedInOneLine() {
         AppConfig c = AppConfig.load(new String[0], Map.of("DATABRIDGE_DB_URL", "jdbc:h2:mem:x"));
         String msg = DataBridgeServer.startupProblem(new RuntimeException(new java.net.BindException("Address already in use")), c);
