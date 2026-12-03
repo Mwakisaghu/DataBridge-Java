@@ -24,7 +24,7 @@ Sign-in, roles and sessions: [ADR 0006](docs/adr/0006-sign-in-and-roles.md). Dep
 | Folder | What it is | Status |
 | --- | --- | --- |
 | `databridge-core/` | Framework-free engine: domain, setups, schema registry, validation, reconciliation, cleaning, integration, reporting, security, workspaces, CLI | Phases 0-5 |
-| `databridge-store-jdbc/` | Versioned SQL scripts (V1-V7), built-in migrator, database-neutral JDBC repositories | Phases 0-5 |
+| `databridge-store-jdbc/` | Versioned SQL scripts (V1-V8), built-in migrator, database-neutral JDBC repositories | Phases 0-5 |
 | `databridge-app/` | Undertow REST server, no framework: routes with per-route roles, sign-in, UI hosting, security headers, scheduled purge | Phases 0-5 |
 | `DataBridge-Java/` | Legacy Undertow prototype and its 9 hand-coded validators | Retired in Phase 1; kept for reference |
 
@@ -169,6 +169,7 @@ With `DATABRIDGE_AUTH=none`, name yourself in the `X-DataBridge-User` header ins
 | GET | `/api/overview` | Clients with their projects, runs and dataset counts, in one call |
 | GET, PATCH | `/api/setup` | DataBridge Setup and Retention Setup (PATCH changes only the values sent) |
 | GET | `/api/setup/templates` | Template Setups in force (shipped defaults plus stored) |
+| GET | `/api/templates` | The templates DataBridge knows, grouped by workbook (Static, HR, Transactional, then Template Setup sheets under Other), with each template's BC table, rule count and the templates its rules need |
 | PUT, DELETE | `/api/setup/templates/{sheetName}` | Store or remove a Template Setup |
 | GET, POST | `/api/setup/export`, `/api/setup/import` | Move stored setups between environments |
 | GET, POST | `/api/clients` | Clients |
@@ -177,7 +178,7 @@ With `DATABRIDGE_AUTH=none`, name yourself in the `X-DataBridge-User` header ins
 | GET, POST | `/api/runs/{runId}`, `/api/runs/{runId}/close` | A run; close it to stop uploads |
 | POST | `/api/runs/{runId}/datasets?kind=STATIC&fileName=...` | Upload a workbook (raw body): 201, or 422 if it could not be read |
 | GET | `/api/runs/{runId}/datasets`, `/api/datasets/{id}`, `/api/datasets/{id}/schema` | Dataset versions and their schema |
-| POST | `/api/runs/{runId}/submissions` | Open a submission: a workspace for a run's workbooks, validated together |
+| POST | `/api/runs/{runId}/submissions` | Open a submission: a workspace for a run's workbooks, validated together. With `?kind=STATIC&sheet=Members`, only that template is validated (from the full workbook or a workbook with just that sheet); a missing sheet is refused with the reason and nothing is recorded |
 | POST | `/api/submissions/{id}/files?kind=STATIC&fileName=...` | Add a workbook (raw body); one per kind |
 | POST | `/api/submissions/{id}/process` | Record, validate and destroy the files: 201, or 422 when a workbook could not be read |
 | DELETE | `/api/submissions/{id}` | Cancel and destroy the files |

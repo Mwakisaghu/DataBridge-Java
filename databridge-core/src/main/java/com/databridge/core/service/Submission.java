@@ -1,6 +1,7 @@
 package com.databridge.core.service;
 
 import com.databridge.core.domain.TemplateKind;
+import com.databridge.core.domain.TemplateScope;
 import com.databridge.core.workspace.Workspace;
 
 import java.nio.file.Path;
@@ -20,25 +21,28 @@ public final class Submission {
     public record File(TemplateKind kind, String fileName, String sha256, long sizeBytes, String error) { }
 
     /** What the API shows: no paths. */
-    public record View(String id, String runId, Instant createdAt, Instant expiresAt, List<File> files) { }
+    public record View(String id, String runId, TemplateScope scope, Instant createdAt, Instant expiresAt, List<File> files) { }
 
     final String id;
     final String runId;
+    /** The one template to validate, or null to validate whole workbooks. */
+    final TemplateScope scope;
     final String createdBy;
     final Instant createdAt;
     final Workspace workspace;
     final Map<TemplateKind, File> files = new LinkedHashMap<>();
     final Map<TemplateKind, Path> paths = new LinkedHashMap<>();
 
-    Submission(String id, String runId, String createdBy, Instant createdAt, Workspace workspace) {
+    Submission(String id, String runId, TemplateScope scope, String createdBy, Instant createdAt, Workspace workspace) {
         this.id = id;
         this.runId = runId;
+        this.scope = scope;
         this.createdBy = createdBy;
         this.createdAt = createdAt;
         this.workspace = workspace;
     }
 
     public synchronized View view() {
-        return new View(id, runId, createdAt, workspace.expiresAt(), new ArrayList<>(files.values()));
+        return new View(id, runId, scope, createdAt, workspace.expiresAt(), new ArrayList<>(files.values()));
     }
 }

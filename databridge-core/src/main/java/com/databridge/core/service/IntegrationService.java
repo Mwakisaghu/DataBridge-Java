@@ -279,7 +279,8 @@ public final class IntegrationService {
 
     /** The latest check of the run, when the workbook is the one it validated and nothing Critical is open. */
     private ValidationCheck gate(MigrationRun run, TemplateKind kind, String sha, boolean required) {
-        List<ValidationCheck> cs = checks.listByRun(run.id());
+        // Only checks of whole workbooks count here; a check of one template never stands for the run (ADR 0012).
+        List<ValidationCheck> cs = checks.listByRun(run.id()).stream().filter(ValidationCheck::wholeWorkbooks).toList();
         if (cs.isEmpty()) {
             if (required) throw new ValidationException("Validate this run's workbooks first: there is no check yet");
             return null;

@@ -22,6 +22,11 @@ public record TableSchema(
         warnings = warnings == null ? List.of() : List.copyOf(warnings);
     }
 
+    /** The same schema under another sheet name (a lone sheet accepted as a template). */
+    public TableSchema withSheetName(String name) {
+        return new TableSchema(name, packageCode, tableName, tableId, purpose, captionRow, dataStartRow, fields, warnings);
+    }
+
     public long typedFieldCount() {
         return fields.stream().filter(f -> f.type() != FieldType.UNKNOWN).count();
     }

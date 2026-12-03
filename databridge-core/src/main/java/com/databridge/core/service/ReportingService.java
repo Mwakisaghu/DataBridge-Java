@@ -83,7 +83,8 @@ public final class ReportingService {
         MigrationRun run = migrations.run(runId);
         Project p = migrations.project(run.projectId());
         Client c = migrations.client(p.clientId());
-        List<ValidationCheck> cs = checks.listByRun(run.id());
+        // Only checks of whole workbooks count here; a check of one template never stands for the run (ADR 0012).
+        List<ValidationCheck> cs = checks.listByRun(run.id()).stream().filter(ValidationCheck::wholeWorkbooks).toList();
         ValidationCheck latest = cs.isEmpty() ? null : cs.get(0);
 
         List<TrendPoint> trend = new ArrayList<>();
